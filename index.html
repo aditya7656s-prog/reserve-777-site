@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ReServe | Food Donation Portal</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="splash" id="splash" role="img" aria-label="Re-Serve">
+  <svg class="dish" viewBox="0 0 200 120" aria-hidden="true">
+    <path class="plate" d="M10 108 H190"/>
+    <g class="steam"><path d="M80 78 C70 62 90 56 80 40"/><path d="M100 76 C90 58 112 52 100 34"/><path d="M120 78 C110 62 130 56 120 40"/></g>
+    <g class="lid"><path d="M30 104 C30 50 170 50 170 104 Z"/><circle cx="100" cy="62" r="5"/></g>
+  </svg>
+  <h2 class="word" aria-hidden="true"><span style="--i:0">R</span><span style="--i:1">e</span><span style="--i:2">-</span><span style="--i:3">S</span><span style="--i:4">e</span><span style="--i:5">r</span><span style="--i:6">v</span><span style="--i:7">e</span></h2>
+  <p class="tag">Leftover food, served again.</p>
+  <button type="button" class="skip" id="skip">Skip</button>
+</div>
+
+<header class="top">
+  <div class="wrap">
+    <div class="bar">
+      <a href="#" class="logo" data-go="v-home"><i aria-hidden="true">🍃</i><span><b>ReServe</b><small>Reducing food waste, nourishing communities.</small></span></a>
+      <nav class="main" aria-label="Main">
+        <a href="#" class="cur" data-go="v-home">Home</a><a href="#" data-go="v-ngo">NGOs</a><a href="#contact">About</a><a href="#contact">Contact</a>
+      </nav>
+      <button class="burger" id="burger" aria-expanded="false" aria-label="Toggle menu">☰</button>
+    </div>
+    <nav class="mnav" id="mnav" aria-label="Mobile">
+      <a href="#" data-go="v-home">Home</a><a href="#" data-go="v-ngo">NGOs</a><a href="#contact">About</a><a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+<div class="gprog" id="gprog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Your progress through ReServe"><div class="wrap gp"><span id="gl">Welcome to ReServe</span><span class="gpct" id="gpct">0%</span></div><div class="gtrack"><i id="gfill"></i></div></div>
+
+<main>
+ <div class="wrap">
+  <!-- Landing -->
+  <section class="view on" id="v-home">
+    <div class="hero">
+      <p class="pill">🤝 Food Donation Portal</p>
+      <h1>Connecting Food Donators with Charities and NGOs</h1>
+      <p class="lead">Choose how you would like to take part.</p>
+    </div>
+    <div class="cards">
+      <button type="button" class="card" data-go="v-verify"><span class="ic" aria-hidden="true">🍲</span><strong>Food Donator</strong><span class="d">Have surplus food from an event? Request a pickup.</span></button>
+      <button type="button" class="card" data-go="v-ngo"><span class="ic" aria-hidden="true">🏠</span><strong>Charity / NGO</strong><span class="d">Register your organization to receive donated food.</span></button>
+    </div>
+  </section>
+
+  <!-- Donator verification -->
+  <section class="view" id="v-verify">
+    <button type="button" class="back" data-go="v-home">← Back</button>
+    <div class="hero" style="padding-top:1rem">
+      <p class="pill">🔒 Step 1 of 2</p>
+      <h2 class="sec">Donator Verification</h2>
+      <p class="sub" style="max-width:36rem">Only approved food businesses can list surplus food on ReServe. Please complete the details below so our team can review your application.</p>
+    </div>
+    <div style="max-width:36rem;padding-bottom:4rem">
+      <form class="big vf" id="verifyForm" novalidate>
+        <div class="field">
+          <label for="fssai">FSSAI Certificate Number <span class="req">*</span></label>
+          <input type="text" id="fssai" inputmode="numeric" maxlength="14" placeholder="14-digit licence / registration number" autocomplete="off">
+          <p class="hint">Used to identify your registered food business.</p>
+          <p class="verr" id="fssaiError"></p>
+        </div>
+        <fieldset class="grp">
+          <legend>Identity Verification</legend>
+          <div class="field">
+            <label for="idType">ID type <span class="req">*</span></label>
+            <select id="idType"><option value="">Select an ID type</option><option value="Aadhaar">Aadhaar</option><option value="PAN">PAN Card</option></select>
+            <p class="verr" id="idTypeError"></p>
+          </div>
+          <div class="field" id="idNumField" hidden>
+            <label for="idNum" id="idNumLabel">ID number</label>
+            <input type="text" id="idNum" autocomplete="off">
+            <p class="hint" id="idNumHint"></p>
+            <p class="verr" id="idNumError"></p>
+          </div>
+        </fieldset>
+        <fieldset class="grp">
+          <legend>Kitchen Photo and Location (optional)</legend>
+          <div class="field">
+            <label for="photo">Geotagged kitchen photograph</label>
+            <input type="file" id="photo" accept=".jpg,.jpeg,.png,image/jpeg,image/png" style="width:100%">
+            <p class="hint">JPG, JPEG or PNG, up to 5 MB. Turn on location tagging in your camera settings, then take a clear, recent photo of your kitchen or food preparation area. We use it to review kitchen cleanliness. Photos without location data are not accepted.</p>
+            <img id="preview" alt="Preview of the uploaded kitchen photo">
+            <p class="hint" id="photoGeo" aria-live="polite"></p>
+            <p class="verr" id="photoError"></p>
+          </div>
+          <div class="field">
+            <span class="l" style="display:block;font-weight:700;margin-bottom:.4rem;color:var(--g95)">Kitchen location</span>
+            <button type="button" class="vbtn" id="locBtn">Verify my kitchen location</button>
+            <p class="hint">Your browser will ask for permission. Please do this while you are at your kitchen.</p>
+            <div id="locationResult" aria-live="polite" style="font-size:.92rem"></div>
+            <p class="verr" id="locationError"></p>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label class="chk" for="agree"><input type="checkbox" id="agree"><span>I confirm that the details and photograph I have submitted are genuine. <span class="req">*</span></span></label>
+          <p class="verr" id="agreeError"></p>
+        </div>
+        <button type="submit" class="go">Submit for Verification</button>
+      </form>
+      <div class="ok" id="vSuccess" hidden role="status" aria-live="polite">
+        <span class="tick" aria-hidden="true">✔</span>
+        <h2>Your verification details have been submitted successfully!</h2>
+        <span class="status">Verification status: Pending Review</span>
+        <p>Our team will review your details. Next, add the details of the food you want to donate.</p>
+        <button type="button" class="go" data-go="v-donor">Continue</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Donator -->
+  <section class="view" id="v-donor">
+    <button type="button" class="back" data-go="v-home">← Back</button>
+    <div class="hero" style="padding-top:1rem">
+      <p class="pill">🤝 For event organizers</p>
+      <h1>Welcome Donator!</h1>
+      <p class="lead">Thank you for choosing to share your surplus food. Your contribution can help feed people in need and reduce food waste.</p>
+      <div class="doodle" aria-hidden="true">
+        <svg viewBox="0 0 220 170" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <ellipse cx="110" cy="150" rx="86" ry="9" fill="#d1fae5"/>
+          <path d="M40 98h140c0 30-30 48-70 48s-70-18-70-48Z" fill="#fff" stroke="#047857" stroke-width="3"/>
+          <path d="M62 98c4-22 20-34 48-34s44 12 48 34" fill="#fed7aa" stroke="#c2410c" stroke-width="3"/>
+          <g class="sway"><path d="M110 64c-2-18 4-32 18-42-2 16-6 30-18 42Z" fill="#34d399" stroke="#047857" stroke-width="3"/><path d="M110 64c-14-6-24-18-26-32 14 4 24 16 26 32Z" fill="#6ee7b7" stroke="#047857" stroke-width="3"/></g>
+          <circle cx="168" cy="52" r="9" fill="#fdba74" stroke="#c2410c" stroke-width="3"/>
+        </svg>
+      </div>
+      <svg class="sq" viewBox="0 0 600 16" fill="none" preserveAspectRatio="none" aria-hidden="true" style="color:#fdba74"><path d="M2 9c28-9 52 7 82-1s54-7 84 0 50 6 80-1 56-8 86 0 52 7 82 0 56-7 84 1 50 5 78-2" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+    </div>
+
+    <div class="layout">
+      <div>
+        <form class="big" id="f-donor" novalidate>
+          <div class="field"><label for="d-name">Donator name <span class="req">*</span></label>
+            <input id="d-name" data-req type="text" autocomplete="name" placeholder="e.g. Priya Raman"><p class="err">Enter your name.</p></div>
+          <div class="field"><label for="d-addr">Pickup address <span class="req">*</span></label>
+            <textarea id="d-addr" data-req autocomplete="street-address" placeholder="Hall or building name, street, area, city, landmark"></textarea><p class="err">Enter the pickup address.</p></div>
+          <div class="field"><label for="d-phone">Contact number <span class="req">*</span></label>
+            <input id="d-phone" data-req data-phone type="tel" inputmode="tel" autocomplete="tel" placeholder="e.g. 98765 43210"><p class="err">Enter a valid contact number.</p></div>
+          <div class="field"><label for="d-email">Email address <span class="opt">(optional)</span></label>
+            <input id="d-email" data-email type="email" autocomplete="email" placeholder="e.g. name@example.com"><p class="err">Enter a valid email address.</p></div>
+
+          <div class="field"><label for="ngo">NGO name <span class="opt">(optional)</span></label>
+            <input id="ngo" type="text" placeholder="Enter NGO name if you wish to donate to a specific organization">
+            <p class="hint">You may leave this blank and ReServe will connect your donation with the nearest verified NGO.</p></div>
+
+          <div class="field" id="g-map"><span class="l">Where is food needed most? <span class="opt">(optional)</span></span>
+            <p class="hint" style="margin:.2rem 0 .6rem">Tap a red or yellow pin to see how urgently food is needed there, then press “Send food here”.</p>
+            <div class="msearch"><input id="em-q" type="search" list="em-places" placeholder="Search an area, e.g. Peelamedu" aria-label="Search area"><datalist id="em-places"></datalist><button type="button" class="mbtn fill" id="em-go">Go</button></div>
+            <p class="mmsg" id="em-msg">Searches the sample areas.</p>
+            <div class="mchips" id="em-filters">
+              <button type="button" class="mchip on" data-f="high"><i class="mdot" style="background:#e53935"></i>Urgent need</button>
+              <button type="button" class="mchip on" data-f="medium"><i class="mdot" style="background:#f5c518"></i>Some need</button>
+              <button type="button" class="mchip on" data-f="donation"><i class="mdot" style="background:#2eaa5c"></i>Food available</button>
+              <button type="button" class="mchip on" data-f="ngo"><i class="mdot" style="background:#1e6fd9"></i>NGO centres</button>
+            </div>
+            <div class="mtools"><button type="button" class="mbtn" id="em-fit">Fit all markers</button><button type="button" class="mbtn" id="em-all">Show all</button></div>
+            <div id="em-map" class="mapbox" role="application" aria-label="Map of Coimbatore showing food need, available food and NGO centres"></div>
+            <ul class="mleg"><li><i style="background:#e53935"></i>Red: high food demand</li><li><i style="background:#f5c518"></i>Yellow: medium demand</li><li><i style="background:#2eaa5c"></i>Green: food donation available</li><li><i style="background:#1e6fd9"></i>Blue: NGO / distribution centre</li></ul>
+            <p class="selbar" id="em-sel" hidden><span id="em-sel-t"></span><button type="button" id="em-clear">Clear</button></p>
+            <p class="fine">Sample data for the prototype: every location and number shown is made up and not verified. Map tiles © Esri / OpenStreetMap contributors.</p></div>
+
+          <fieldset class="field" id="g-foods">
+            <legend class="l">Type of food available <span class="req">*</span></legend>
+            <div class="foods">
+              <label class="chip"><input type="checkbox" name="food" value="Vegetarian"><span><b aria-hidden="true">🥗</b> Vegetarian</span></label>
+              <label class="chip"><input type="checkbox" name="food" value="Non-Vegetarian"><span><b aria-hidden="true">🍗</b> Non-Vegetarian</span></label>
+              <label class="chip"><input type="checkbox" name="food" value="Sweets"><span><b aria-hidden="true">🍪</b> Sweets</span></label>
+              <label class="chip"><input type="checkbox" name="food" value="Bakery Items"><span><b aria-hidden="true">🥖</b> Bakery Items</span></label>
+              <label class="chip"><input type="checkbox" name="food" value="Beverages"><span><b aria-hidden="true">☕</b> Beverages</span></label>
+              <label class="chip"><input type="checkbox" name="food" value="Others"><span><b aria-hidden="true">📦</b> Others</span></label>
+            </div>
+            <p class="err">Pick at least one type of food.</p>
+          </fieldset>
+
+          <div class="field" id="g-qty"><label for="qty">Estimated quantity of food remaining <span class="opt">(optional)</span></label>
+            <div class="row"><input id="qty" type="number" min="0" inputmode="decimal" placeholder="Example: 50 meals, 25 kg, etc.">
+              <select id="unit" aria-label="Unit"><option value="meals">meals</option><option value="kg">kg</option></select></div>
+            <p class="hint">Please provide the closest estimate available.</p><p class="err in">Enter an estimate greater than zero.</p></div>
+
+          <div class="field" id="g-all"><label for="allergens">Allergen declaration <span class="opt">(optional)</span></label>
+            <textarea id="allergens" placeholder="Mention allergens such as nuts, dairy, gluten, soy, shellfish, eggs, etc."></textarea>
+            <p class="err">Please list allergens, or write “None” if there are none.</p>
+            <p class="warn"><span aria-hidden="true">⚠️</span> Accurate allergen information helps keep recipients safe.</p></div>
+
+          <fieldset class="relief" id="g-consent">
+            <legend class="sr" style="position:absolute;left:-9999px">Emergency Relief Permission</legend>
+            <div class="top2"><span class="ib" aria-hidden="true">ℹ️</span>
+              <div><h3>Emergency Relief Permission 🛟</h3>
+              <p>If a nearby emergency situation occurs (flood relief, disaster response, community crisis, etc.) and your selected NGO is unable to receive the food immediately, would you allow ReServe to redirect your donation to an emergency relief center?</p></div></div>
+            <div class="opts2">
+              <label class="opt2"><input type="radio" name="consent" value="yes"><span><b aria-hidden="true">✅</b> Yes, I give permission.</span></label>
+              <label class="opt2"><input type="radio" name="consent" value="no"><span><b aria-hidden="true">⭕</b> No, donate only to my selected NGO.</span></label>
+            </div>
+            <p class="err">Please choose one option.</p>
+          </fieldset>
+
+          <div class="field" id="g-spoilt"><label for="spoilt">Estimated spoilt food quantity <span class="opt">(optional)</span></label>
+            <div class="row"><input id="spoilt" type="number" min="0" inputmode="decimal" placeholder="Enter quantity that cannot be donated"><span id="u2" style="font-weight:700;color:var(--soft)">meals</span></div>
+            <p class="hint">This information helps us track food waste reduction and improve planning.</p><p class="err in">This can’t be negative or more than the quantity remaining.</p></div>
+
+          <div class="field"><label for="d-notes">Additional notes <span class="opt">(optional)</span></label>
+            <textarea id="d-notes" placeholder="Best pickup time, special instructions"></textarea></div>
+
+          <button class="go" type="submit"><span aria-hidden="true">➤</span> Submit Donation Request</button>
+        </form>
+
+        <div class="ok" id="ok-donor" hidden role="status" aria-live="polite">
+          <span class="tick" aria-hidden="true">✔</span>
+          <h2>Donation submitted</h2>
+          <p>Thank you for helping reduce food waste. Our team will coordinate with the appropriate NGO or relief center.</p><p id="ok-dest" hidden style="font-weight:700;color:var(--g7)"></p>
+          <p class="hint" style="text-align:center">Opening your live truck tracker…</p>
+          <div class="btnrow"><button type="button" class="go" data-go="v-dtrack">📍 Track the food truck on map</button></div>
+          <button type="button" class="again" id="again">Donate more food</button>
+        </div>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- NGO -->
+  <section class="view" id="v-ngo">
+    <button type="button" class="back" data-go="v-home">← Back</button>
+    <div class="hero" style="padding-top:1rem">
+      <h2 class="sec">Charity / NGO registration</h2>
+      <p class="sub">Fields marked * are required.</p>
+    </div>
+    <div style="max-width:36rem;padding-bottom:4rem">
+      <form class="big" id="f-ngo" novalidate>
+        <div class="field"><label for="n-name">Organization name <span class="req">*</span></label>
+          <input id="n-name" data-req type="text" autocomplete="organization" placeholder="e.g. Annam Foundation"><p class="err">Enter the organization name.</p></div>
+        <div class="field"><label for="n-addr">Address <span class="req">*</span></label>
+          <textarea id="n-addr" data-req autocomplete="street-address" placeholder="Building, street, area"></textarea><p class="err">Enter the address.</p></div>
+        <div class="field"><label for="n-city">Location / city <span class="req">*</span></label>
+          <input id="n-city" data-req type="text" autocomplete="address-level2" placeholder="e.g. Salem"><p class="err">Enter the city or location.</p></div>
+        <div class="field"><label for="n-phone">Contact number <span class="req">*</span></label>
+          <input id="n-phone" data-req data-phone type="tel" inputmode="tel" autocomplete="tel" placeholder="e.g. 98765 43210"><p class="err">Enter a valid contact number.</p></div>
+        <div class="field"><label for="n-email">Email address <span class="opt">(optional)</span></label>
+          <input id="n-email" data-email type="email" autocomplete="email" placeholder="e.g. contact@yourngo.org"><p class="err">Enter a valid email address.</p></div>
+        <button class="go" type="submit">Register</button>
+      </form>
+      <div class="ok" id="ok-ngo" hidden role="status" aria-live="polite">
+        <span class="tick" aria-hidden="true">✔</span>
+        <h2>Registration successful</h2>
+        <p>Thank you for registering. Next, tell us what food your organization needs so donors can be matched accurately.</p>
+        <div class="btnrow"><button type="button" class="go" data-go="v-ngoreq">Continue to requirement details</button><button type="button" class="again" data-go="v-home">Back to home</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NGO requirement details -->
+  <!-- Charity: hunger & donation map (FoodLink map) -->
+  <section class="view" id="v-map">
+    <button type="button" class="back" id="map-back">← Back to requirements</button>
+    <div class="hero" style="padding-top:1rem;padding-bottom:.5rem">
+      <p class="pill">🗺️ Community Hunger Map</p>
+      <h2 class="sec">Where food is needed and available in Coimbatore</h2>
+      <p class="sub" style="max-width:40rem">Find food needs, connect support and reduce hunger. Tap a pin for details and directions.</p>
+    </div>
+    <div class="mapgrid">
+      <aside class="mside">
+        <div class="mpanel"><h3>Search location</h3>
+          <div class="msearch"><input id="nm-q" type="search" list="em-places" placeholder="e.g. Peelamedu" aria-label="Search area"><datalist id="nm-places"></datalist><button type="button" class="mbtn fill" id="nm-go">Go</button></div>
+          <p class="mmsg" id="nm-msg">Searches the sample areas.</p></div>
+        <div class="mpanel"><h3>Filters</h3>
+          <div class="mchips" id="nm-filters">
+            <button type="button" class="mchip on" data-f="high"><i class="mdot" style="background:#e53935"></i>High demand</button>
+            <button type="button" class="mchip on" data-f="medium"><i class="mdot" style="background:#f5c518"></i>Medium demand</button>
+            <button type="button" class="mchip on" data-f="donation"><i class="mdot" style="background:#2eaa5c"></i>Food available</button>
+            <button type="button" class="mchip on" data-f="ngo"><i class="mdot" style="background:#1e6fd9"></i>NGO centres</button>
+          </div>
+          <button type="button" class="mbtn" id="nm-all" style="width:100%">Show all</button></div>
+        <div class="mpanel"><h3>Legend</h3>
+          <ul class="mleg" style="flex-direction:column"><li><i style="background:#e53935"></i>Red: high food demand</li><li><i style="background:#f5c518"></i>Yellow: medium demand</li><li><i style="background:#2eaa5c"></i>Green: food donation available</li><li><i style="background:#1e6fd9"></i>Blue: NGO / distribution centre</li></ul></div>
+      </aside>
+      <div>
+        <div class="mtools"><button type="button" class="mbtn fill" id="nm-fit">Fit all markers</button></div>
+        <div id="nm-map" class="mapbox" role="application" aria-label="Map of Coimbatore showing food need, available food and NGO centres"></div>
+        <p class="fine">Prototype: every location, number and NGO shown is sample data, not verified. Map tiles © Esri / OpenStreetMap contributors. Each popup links to Google Maps directions.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-ngoreq">
+    <button type="button" class="back" data-go="v-home">← Back</button>
+    <div class="hero" style="padding-top:1rem">
+      <p class="pill">🥣 Charity / NGO · Step 2 of 2</p>
+      <h2 class="sec">NGO Food Requirement Details</h2>
+      <p class="sub" style="max-width:36rem;margin-bottom:0">Help us understand your needs so we can connect you with suitable food donations.</p>
+      <ol class="chips3"><li>✅ Account Registered</li><li>✅ Verification Submitted</li><li class="cur">🟢 Requirement Details</li></ol>
+      <div class="doodle" aria-hidden="true"><svg viewBox="0 0 280 170" fill="none" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="140" cy="158" rx="120" ry="8" fill="#cfe8dc"/><path d="M150 112h100v38a8 8 0 0 1-8 8h-84a8 8 0 0 1-8-8Z" fill="#dbeafe" stroke="#1e5a8a" stroke-width="3"/><path d="M144 112h112" stroke="#1e5a8a" stroke-width="3"/><circle cx="52" cy="58" r="16" fill="#fde7c8" stroke="#2d6a4f" stroke-width="3"/><path d="M26 150c0-30 10-68 26-68s26 38 26 68Z" fill="#86efac" stroke="#2d6a4f" stroke-width="3"/><path d="M78 112l36 6" stroke="#2d6a4f" stroke-width="4"/><rect x="108" y="108" width="26" height="18" rx="4" fill="#fff3d6" stroke="#b7791f" stroke-width="3"/><circle cx="112" cy="84" r="11" fill="#f5d3b0" stroke="#1e5a8a" stroke-width="3"/><path d="M96 150c0-20 6-44 16-44s16 24 16 44Z" fill="#93c5fd" stroke="#1e5a8a" stroke-width="3"/><circle cx="88" cy="100" r="9" fill="#fde7c8" stroke="#b7791f" stroke-width="3"/><path d="M76 150c0-14 4-32 12-32s12 18 12 32Z" fill="#fdba74" stroke="#b7791f" stroke-width="3"/><g class="sway"><path d="M178 96c-6-8 6-12 0-20M202 96c-6-8 6-12 0-20M226 96c-5-7 5-11 0-18" stroke="#7fb3d5" stroke-width="3"/></g></svg></div>
+    </div>
+    <div class="rqgrid">
+      <div>
+        <form class="big" id="f-req" novalidate>
+          <div class="rqsteps" id="rq-steps"><span>People &amp; meals</span><span>Food &amp; allergies</span><span>Safety &amp; storage</span><span>Urgency</span></div>
+
+          <div class="rqpane" data-s="0">
+            <div class="field" id="q-ppl"><label for="rq-ppl">How many people do you currently serve? <span class="req">*</span></label>
+              <input id="rq-ppl" type="number" min="1" inputmode="numeric" placeholder="Enter number of beneficiaries"><p class="hint">Example: 150</p><p class="err">Enter how many people you serve.</p></div>
+            <div class="field" id="q-meals"><label for="rq-meals">Meals required per day <span class="req">*</span></label>
+              <input id="rq-meals" type="number" min="1" inputmode="numeric" placeholder="Enter total meals needed daily"><p class="hint">Provide your average daily food requirement.</p><p class="err">Enter the meals you need per day.</p></div>
+            <div class="field" id="q-dur"><label for="rq-dur">Food requirement duration <span class="req">*</span></label><select id="rq-dur"></select><p class="err">Choose how long you need food.</p></div>
+            <fieldset class="field" id="q-ages"><legend class="l">Which age groups will receive the food? <span class="req">*</span></legend><div class="foods" id="g-ages"></div><p class="err">Select at least one age group.</p></fieldset>
+            <div class="field" id="q-dist"><span class="l" style="display:block;font-weight:700;color:var(--g95);margin-bottom:.4rem">Approximate distribution <span class="opt">(optional)</span></span>
+              <div class="dist4"><div><label for="rq-dc">Children %</label><input id="rq-dc" type="number" min="0" max="100"></div><div><label for="rq-dt">Teenagers %</label><input id="rq-dt" type="number" min="0" max="100"></div><div><label for="rq-da">Adults %</label><input id="rq-da" type="number" min="0" max="100"></div><div><label for="rq-ds">Seniors %</label><input id="rq-ds" type="number" min="0" max="100"></div></div>
+              <p class="err"></p></div>
+          </div>
+
+          <div class="rqpane" data-s="1">
+            <fieldset class="field" id="q-foods"><legend class="l">What food categories can you accept? <span class="req">*</span></legend><div class="foods" id="rq-g-foods"></div><p class="err">Select at least one food category.</p></fieldset>
+            <fieldset class="field"><legend class="l">Allergy information <span class="opt">(optional)</span></legend><div class="foods" id="g-allergy"></div></fieldset>
+            <div class="field"><label for="rq-notes">Additional allergy notes</label><textarea id="rq-notes" placeholder="Provide any specific allergy information."></textarea></div>
+          </div>
+
+          <div class="rqpane" data-s="2">
+            <div class="field"><label for="rq-maxAge">Maximum food age accepted</label><select id="rq-maxAge"></select></div>
+            <fieldset class="field"><legend class="l">Packaging preference</legend><div class="foods" id="g-pack"></div></fieldset>
+            <fieldset class="field"><legend class="l">Cold storage available?</legend><div class="foods" id="g-cold"></div></fieldset>
+            <div class="field"><label for="rq-dry">Dry food storage capacity</label><select id="rq-dry"></select></div>
+          </div>
+
+          <div class="rqpane" data-s="3">
+            <fieldset class="field" id="q-urg"><legend class="l">Urgency level <span class="req">*</span></legend><div class="urgs" id="g-urg"></div><p class="err">Choose your current urgency level.</p></fieldset>
+            <div class="emblue"><h3>Emergency Redistribution Program 🛟</h3>
+              <p>If surplus food becomes available nearby during emergencies, ReServe can prioritize your organization for immediate delivery.</p>
+              <label class="chip"><input type="checkbox" id="rq-em"><span><b aria-hidden="true">✅</b> Our organization is willing to receive emergency food donations.</span></label></div>
+          </div>
+
+          <div class="rqnav"><button type="button" class="rqbk" id="rq-back">← Back</button><button type="button" class="go" id="rq-next">Next →</button></div>
+        </form>
+
+        <div class="ok" id="ok-req" hidden role="status" aria-live="polite">
+          <span class="tick" aria-hidden="true">✔</span>
+          <h2>✅ Requirements Saved Successfully</h2>
+          <p>Thank you for partnering with ReServe. Food donors can now view your requirements and suitable donations will be matched to your organization.</p>
+          <p class="hint">Opening your live truck tracker…</p>
+          <div class="btnrow"><button type="button" class="go" data-go="v-ntrack">📍 Track incoming food truck</button></div>
+          <div class="btnrow"><button type="button" class="go" id="rq-view" data-go="v-map">View Donation Map</button><button type="button" class="again" id="rq-upd">Update Requirements</button><button type="button" class="again" data-go="v-home">Return to Dashboard</button></div>
+          <p class="hint" id="rq-note"></p>
+        </div>
+      </div>
+
+      <aside class="calc rqside" aria-label="Requirement summary">
+        <div class="impact"><h3>🌱 Your Current Profile</h3>
+          <div aria-live="polite">
+            <div class="stat"><i style="background:var(--g2)" aria-hidden="true">👥</i><div><b id="rs-ppl">—</b><span>Beneficiaries served</span></div></div>
+            <div class="stat"><i style="background:#bae6fd" aria-hidden="true">🍽️</i><div><b id="rs-meals">—</b><span>Meals required</span></div></div>
+            <div class="stat"><i style="background:#fef08a" aria-hidden="true">🥖</i><div><b id="rs-foods">—</b><span>Accepted food categories</span></div></div>
+            <div class="stat"><i style="background:var(--o2)" aria-hidden="true">🧒</i><div><b id="rs-ages">—</b><span>Age groups</span></div></div>
+            <div class="stat"><i style="background:#fecdd3" aria-hidden="true">⚠️</i><div><b id="rs-allergy">—</b><span>Allergy restrictions</span></div></div>
+            <div class="stat"><i style="background:#fecaca" aria-hidden="true">🚦</i><div><b id="rs-urg">—</b><span>Urgency level</span></div></div>
+          </div>
+        </div>
+        <p class="tipbox">Together, we reduce waste and fight hunger.</p>
+      </aside>
+    </div>
+  </section>
+  <!-- Donor: live truck tracker page (opens after the donation is submitted) -->
+  <section class="view trkpage" id="v-dtrack">
+    <div class="hero" style="padding:1rem 0 .2rem">
+      <p class="pill">📍 Live tracker · For donors</p>
+      <h2 class="sec">Your pickup truck is on the way</h2>
+      <p class="sub" style="margin-bottom:0">Watch the truck travel to your pickup point on the map.</p>
+    </div>
+    <div id="dt-box"></div>
+    <button type="button" class="again" data-go="v-home" style="margin-top:1rem">Back to home</button>
+  </section>
+
+  <!-- NGO: live truck tracker page (opens after the NGO has filled in its details) -->
+  <section class="view trkpage" id="v-ntrack">
+    <div class="hero" style="padding:1rem 0 .2rem">
+      <p class="pill">📍 Live tracker · For charities / NGOs</p>
+      <h2 class="sec">A food truck is coming to you</h2>
+      <p class="sub" style="margin-bottom:0">Follow the truck carrying donated food to your organization.</p>
+    </div>
+    <div id="nr-box"></div>
+    <button type="button" class="again" data-go="v-home" style="margin-top:1rem">Back to home</button>
+  </section>
+ </div>
+</main>
+
+<footer id="contact">
+  <div class="wrap fgrid">
+    <p><strong>ReServe</strong><br>“Turning surplus into support.”<br>© 2026 ReServe. All rights reserved.</p>
+    <p>Email: contact@reserve.example<br>Phone: +91 00000 00000</p>
+    <p><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Support</a><br><a href="#">Facebook</a><a href="#">Instagram</a><a href="#">X</a></p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" hidden><span aria-hidden="true">✅</span><p style="margin:0">Thank you for helping reduce food waste. Our team will coordinate with the appropriate NGO or relief center.</p><button type="button" id="tx" aria-label="Dismiss">✕</button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<div id="fert-pop" class="fert-pop" role="dialog" aria-modal="true" aria-labelledby="fert-ttl" hidden>
+  <div class="fert-box">
+    <div class="fi" aria-hidden="true">♻️</div>
+    <h3 id="fert-ttl">Turn waste into fertilizer</h3>
+    <p><b id="fert-amt"></b> of spoilt food can be converted into fertilizer at a nearby fertilizer center (<b>XYZ Fertilizer Center</b>).</p>
+    <button type="button" id="fert-ok" class="go">Got it</button>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
+
